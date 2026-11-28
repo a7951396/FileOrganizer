@@ -76,15 +76,15 @@ void Organizer::process_file(const std::filesystem::path& file_path) {
         try {
             std::filesystem::create_directories(destination_dir);
             std::filesystem::rename(file_path, destination);
-            std::cout << "Перемещен: " << file_path.filename().string() 
-                      << " -> " << category << "/" << file_path.filename().string() << std::endl;
+            std::cout << "Перемещен: " << reinterpret_cast<const char*>(file_path.filename().u8string().c_str()) 
+                      << " -> " << category << "/" << reinterpret_cast<const char*>(file_path.filename().u8string().c_str()) << std::endl;
         } catch (const std::filesystem::filesystem_error& ex) {
-            std::cerr << "Ошибка при перемещении файла " << file_path.filename().string() 
+            std::cerr << "Ошибка при перемещении файла " << reinterpret_cast<const char*>(file_path.filename().u8string().c_str()) 
                       << ": " << ex.what() << std::endl;
         }
     } else {
-        std::cout << "[ПЛАН] Переместить: " << file_path.filename().string() 
-                  << " -> " << category << "/" << file_path.filename().string() << std::endl;
+        std::cout << "[ПЛАН] Переместить: " << reinterpret_cast<const char*>(file_path.filename().u8string().c_str()) 
+                  << " -> " << category << "/" << reinterpret_cast<const char*>(file_path.filename().u8string().c_str()) << std::endl;
     }
 }
 
