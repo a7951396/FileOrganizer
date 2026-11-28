@@ -1,6 +1,0 @@
-C:/VSCode_projects/vibe_coding_test/build/CMakeFiles/file_organizer.dir
-C:/VSCode_projects/vibe_coding_test/build/CMakeFiles/test_organizer.dir
-C:/VSCode_projects/vibe_coding_test/build/CMakeFiles/run_tests.dir
-C:/VSCode_projects/vibe_coding_test/build/CMakeFiles/test.dir
-C:/VSCode_projects/vibe_coding_test/build/CMakeFiles/edit_cache.dir
-C:/VSCode_projects/vibe_coding_test/build/CMakeFiles/rebuild_cache.dir
