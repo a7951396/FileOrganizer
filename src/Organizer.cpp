@@ -1,0 +1,102 @@
+#include "Organizer.h"
+#include <iostream>
+#include <filesystem>
+#include <cassert>
+
+Organizer::Organizer(bool dry_run) : dry_run_(dry_run) {
+    initialize_extension_mapping();
+}
+
+void Organizer::initialize_extension_mapping() {
+    // Карты расширений для каждой категории
+    extension_mapping_[".jpg"] = "Images";
+    extension_mapping_[".jpeg"] = "Images";
+    extension_mapping_[".png"] = "Images";
+    extension_mapping_[".gif"] = "Images";
+    extension_mapping_[".bmp"] = "Images";
+    
+    extension_mapping_[".pdf"] = "Documents";
+    extension_mapping_[".docx"] = "Documents";
+    extension_mapping_[".txt"] = "Documents";
+    extension_mapping_[".rtf"] = "Documents";
+    extension_mapping_[".odt"] = "Documents";
+    
+    extension_mapping_[".zip"] = "Archives";
+    extension_mapping_[".rar"] = "Archives";
+    extension_mapping_[".7z"] = "Archives";
+    extension_mapping_[".tar"] = "Archives";
+    extension_mapping_[".gz"] = "Archives";
+}
+
+std::string Organizer::get_category_by_extension(const std::string& extension) const {
+    auto it = extension_mapping_.find(extension);
+    if (it != extension_mapping_.end()) {
+        return it->second;
+    }
+    return "Other";
+}
+
+std::string Organizer::getCategoryForExtension(const std::string& extension) const {
+    std::string lower_ext = extension;
+    for (char& c : lower_ext) {
+        c = std::tolower(c);
+    }
+    return get_category_by_extension(lower_ext);
+}
+
+void Organizer::process_file(const std::filesystem::path& file_path) {
+    // Пропускаем директории и скрытые файлы
+    if (std::filesystem::is_directory(file_path)) {
+        return;
+    }
+    
+    if (file_path.filename().string().front() == '.') {
+        return;
+    }
+    
+    std::string extension = file_path.extension().string();
+    // Преобразуем расширение в нижний регистр для сравнения
+    for (char& c : extension) {
+        c = std::tolower(c);
+    }
+    
+    std::string category = get_category_by_extension(extension);
+    
+    if (category == "Other") {
+        return; // Не перемещаем файлы без категории
+    }
+    
+    std::filesystem::path destination_dir = file_path.parent_path() / category;
+    
+    if (!dry_run_) {
+        try {
+            std::filesystem::create_directories(destination_dir);
+            std::filesystem::rename(file_path, destination_dir / file_path.filename());
+            std::cout << "Перемещен: " << file_path.filename().string() 
+                      << " -> " << category << "/" << file_path.filename().string() << std::endl;
+        } catch (const std::filesystem::filesystem_error& ex) {
+            std::cerr << "Ошибка при перемещении файла " << file_path.filename().string() 
+                      << ": " << ex.what() << std::endl;
+        }
+    } else {
+        std::cout << "[ПЛАН] Переместить: " << file_path.filename().string() 
+                  << " -> " << category << "/" << file_path.filename().string() << std::endl;
+    }
+}
+
+void Organizer::organize(const std::filesystem::path& folder_path) {
+    if (!std::filesystem::exists(folder_path)) {
+        std::cerr << "Папка не существует: " << folder_path.string() << std::endl;
+        return;
+    }
+    
+    if (!std::filesystem::is_directory(folder_path)) {
+        std::cerr << "Указанный путь не является папкой: " << folder_path.string() << std::endl;
+        return;
+    }
+    
+    // Проходим по всем файлам в директории
+    for (const auto& entry : std::filesystem::directory_iterator(folder_path)) {
+        process_file(entry.path());
+    }
+}
