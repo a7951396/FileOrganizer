@@ -4,7 +4,14 @@
 #include <string>
 #include <filesystem>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 int main(int argc, char* argv[]) {
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+#endif
     bool dry_run = false;
     std::filesystem::path folder_path;
     
