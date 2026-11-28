@@ -39,7 +39,7 @@ std::string Organizer::get_category_by_extension(const std::string& extension) c
 std::string Organizer::getCategoryForExtension(const std::string& extension) const {
     std::string lower_ext = extension;
     for (char& c : lower_ext) {
-        c = std::tolower(c);
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
     }
     return get_category_by_extension(lower_ext);
 }
@@ -50,14 +50,14 @@ void Organizer::process_file(const std::filesystem::path& file_path) {
         return;
     }
     
-    if (file_path.filename().string().front() == '.') {
+    if (file_path.filename().u8string().front() == u8'.') {
         return;
     }
     
     std::string extension = file_path.extension().string();
     // Преобразуем расширение в нижний регистр для сравнения
     for (char& c : extension) {
-        c = std::tolower(c);
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
     }
     
     std::string category = get_category_by_extension(extension);
@@ -67,11 +67,15 @@ void Organizer::process_file(const std::filesystem::path& file_path) {
     }
     
     std::filesystem::path destination_dir = file_path.parent_path() / category;
-    
+    std::filesystem::path destination = destination_dir / file_path.filename();
+    if (std::filesystem::exists(destination)) {
+        std::cerr << "Файл уже существует в целевой папке: " << destination.string() << std::endl;
+        return;
+    }
     if (!dry_run_) {
         try {
             std::filesystem::create_directories(destination_dir);
-            std::filesystem::rename(file_path, destination_dir / file_path.filename());
+            std::filesystem::rename(file_path, destination);
             std::cout << "Перемещен: " << file_path.filename().string() 
                       << " -> " << category << "/" << file_path.filename().string() << std::endl;
         } catch (const std::filesystem::filesystem_error& ex) {

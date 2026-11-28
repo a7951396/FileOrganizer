@@ -1,12 +1,15 @@
 #include <cassert>
 #include <iostream>
 #include <string>
+#include <filesystem>
+#include <fstream>
 #include "../include/Organizer.h"
+
+namespace fs = std::filesystem;
 
 void testGetCategoryForExtension() {
     Organizer organizer;
-    
-    // Проверяем категории для известных расширений
+
     assert(organizer.getCategoryForExtension(".jpg") == "Images");
     assert(organizer.getCategoryForExtension(".jpeg") == "Images");
     assert(organizer.getCategoryForExtension(".png") == "Images");
@@ -16,20 +19,116 @@ void testGetCategoryForExtension() {
     assert(organizer.getCategoryForExtension(".zip") == "Archives");
     assert(organizer.getCategoryForExtension(".rar") == "Archives");
     assert(organizer.getCategoryForExtension(".7z") == "Archives");
-    
-    // Проверяем, что неизвестные расширения попадают в категорию "Other"
+
     assert(organizer.getCategoryForExtension(".exe") == "Other");
     assert(organizer.getCategoryForExtension(".dll") == "Other");
     assert(organizer.getCategoryForExtension(".unknown") == "Other");
-    
-    // Проверяем регистронезависимость
+
+    assert(organizer.getCategoryForExtension("") == "Other");
+    assert(organizer.getCategoryForExtension("Makefile") == "Other");
+
     assert(organizer.getCategoryForExtension(".JPG") == "Images");
     assert(organizer.getCategoryForExtension(".PDF") == "Documents");
-    
-    std::cout << "Все тесты прошли успешно!" << std::endl;
+
+    std::cout << "testGetCategoryForExtension: OK" << std::endl;
+}
+
+static fs::path makeTempDir() {
+    fs::path p = fs::temp_directory_path() / "organizer_test";
+    fs::remove_all(p);
+    fs::create_directories(p);
+    return p;
+}
+
+void testDryRun() {
+    fs::path dir = makeTempDir();
+    {
+        std::ofstream(dir / "a.pdf", std::ios::binary) << "x";
+    }
+    Organizer organizer(true);
+    organizer.organize(dir);
+    assert(fs::exists(dir / "a.pdf"));
+    assert(!fs::exists(dir / "Documents" / "a.pdf"));
+    fs::remove_all(dir);
+    std::cout << "testDryRun: OK" << std::endl;
+}
+
+void testRealMove() {
+    fs::path dir = makeTempDir();
+    {
+        std::ofstream(dir / "b.jpg", std::ios::binary) << "x";
+    }
+    Organizer organizer(false);
+    organizer.organize(dir);
+    assert(!fs::exists(dir / "b.jpg"));
+    assert(fs::exists(dir / "Images" / "b.jpg"));
+    fs::remove_all(dir);
+    std::cout << "testRealMove: OK" << std::endl;
+}
+
+void testHiddenIgnored() {
+    fs::path dir = makeTempDir();
+    {
+        std::ofstream(dir / ".hidden.pdf", std::ios::binary) << "x";
+    }
+    Organizer organizer(false);
+    organizer.organize(dir);
+    assert(fs::exists(dir / ".hidden.pdf"));
+    assert(!fs::exists(dir / "Documents" / ".hidden.pdf"));
+    fs::remove_all(dir);
+    std::cout << "testHiddenIgnored: OK" << std::endl;
+}
+
+void testNestedIgnored() {
+    fs::path dir = makeTempDir();
+    fs::create_directories(dir / "sub");
+    {
+        std::ofstream(dir / "sub" / "c.pdf", std::ios::binary) << "x";
+    }
+    Organizer organizer(false);
+    organizer.organize(dir);
+    assert(fs::exists(dir / "sub" / "c.pdf"));
+    assert(!fs::exists(dir / "Documents" / "c.pdf"));
+    fs::remove_all(dir);
+    std::cout << "testNestedIgnored: OK" << std::endl;
+}
+
+void testConflict() {
+    fs::path dir = makeTempDir();
+    fs::create_directories(dir / "Documents");
+    {
+        std::ofstream(dir / "Documents" / "d.pdf", std::ios::binary) << "existing";
+        std::ofstream(dir / "d.pdf", std::ios::binary) << "new";
+    }
+    Organizer organizer(false);
+    organizer.organize(dir);
+    assert(fs::exists(dir / "d.pdf"));
+    assert(fs::exists(dir / "Documents" / "d.pdf"));
+    fs::remove_all(dir);
+    std::cout << "testConflict: OK" << std::endl;
+}
+
+void testRussianAndSpaces() {
+    fs::path dir = makeTempDir();
+    {
+        std::ofstream(dir / u8"Отчет 2026.PDF", std::ios::binary) << "x";
+    }
+    Organizer organizer(false);
+    organizer.organize(dir);
+    assert(!fs::exists(dir / u8"Отчет 2026.PDF"));
+    assert(fs::exists(dir / "Documents" / u8"Отчет 2026.PDF"));
+    fs::remove_all(dir);
+    std::cout << "testRussianAndSpaces: OK" << std::endl;
 }
 
 int main() {
     testGetCategoryForExtension();
+    testDryRun();
+    testRealMove();
+    testHiddenIgnored();
+    testNestedIgnored();
+    testConflict();
+    testRussianAndSpaces();
+    std::cout << "Все тесты прошли успешно!" << std::endl;
     return 0;
 }
