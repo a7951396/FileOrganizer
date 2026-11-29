@@ -15,18 +15,38 @@ void Organizer::initialize_extension_mapping() {
     extension_mapping_[".png"] = "Images";
     extension_mapping_[".gif"] = "Images";
     extension_mapping_[".bmp"] = "Images";
+    extension_mapping_[".webp"] = "Images";
+    extension_mapping_[".svg"] = "Images";
+    extension_mapping_[".heic"] = "Images";
     
     extension_mapping_[".pdf"] = "Documents";
     extension_mapping_[".docx"] = "Documents";
     extension_mapping_[".txt"] = "Documents";
     extension_mapping_[".rtf"] = "Documents";
     extension_mapping_[".odt"] = "Documents";
+    extension_mapping_[".xlsx"] = "Documents";
+    extension_mapping_[".xls"] = "Documents";
+    extension_mapping_[".csv"] = "Documents";
+    extension_mapping_[".pptx"] = "Documents";
+    extension_mapping_[".md"] = "Documents";
     
     extension_mapping_[".zip"] = "Archives";
     extension_mapping_[".rar"] = "Archives";
     extension_mapping_[".7z"] = "Archives";
     extension_mapping_[".tar"] = "Archives";
     extension_mapping_[".gz"] = "Archives";
+
+    extension_mapping_[".mp3"] = "Audio";
+    extension_mapping_[".wav"] = "Audio";
+    extension_mapping_[".flac"] = "Audio";
+    extension_mapping_[".ogg"] = "Audio";
+    extension_mapping_[".aac"] = "Audio";
+
+    extension_mapping_[".mp4"] = "Video";
+    extension_mapping_[".mkv"] = "Video";
+    extension_mapping_[".avi"] = "Video";
+    extension_mapping_[".mov"] = "Video";
+    extension_mapping_[".webm"] = "Video";
 }
 
 std::string Organizer::get_category_by_extension(const std::string& extension) const {
