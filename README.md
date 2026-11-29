@@ -14,9 +14,11 @@
 
 | Категория | Расширения |
 |-----------|------------|
-| **Images** | `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp` |
-| **Documents** | `.pdf`, `.docx`, `.txt`, `.rtf`, `.odt` |
+| **Images** | `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg`, `.heic` |
+| **Documents** | `.pdf`, `.docx`, `.txt`, `.rtf`, `.odt`, `.xlsx`, `.xls`, `.csv`, `.pptx`, `.md` |
 | **Archives** | `.zip`, `.rar`, `.7z`, `.tar`, `.gz` |
+| **Audio** | `.mp3`, `.wav`, `.flac`, `.ogg`, `.aac` |
+| **Video** | `.mp4`, `.mkv`, `.avi`, `.mov`, `.webm` |
 
 Файлы с неизвестными расширениями остаются на месте (категория `Other`).
 
