@@ -2,6 +2,7 @@
 #include <iostream>
 #include <filesystem>
 #include <cassert>
+#include <cctype>
 
 Organizer::Organizer(bool dry_run) : dry_run_(dry_run) {
     initialize_extension_mapping();
@@ -45,12 +46,21 @@ std::string Organizer::getCategoryForExtension(const std::string& extension) con
 }
 
 void Organizer::process_file(const std::filesystem::path& file_path) {
+    // Имя файла (безопасно: u8string может быть пустым)
+    const std::string filename = file_path.filename().string();
+    if (filename.empty()) {
+        return;
+    }
+    // UTF-8 представление имени для корректного вывода в консоль (CP_UTF8)
+    const std::string filename_u8 =
+        reinterpret_cast<const char*>(file_path.filename().u8string().c_str());
+
     // Пропускаем директории и скрытые файлы
     if (std::filesystem::is_directory(file_path)) {
         return;
     }
-    
-    if (file_path.filename().u8string().front() == u8'.') {
+
+    if (filename.front() == '.') {
         return;
     }
     
@@ -76,15 +86,15 @@ void Organizer::process_file(const std::filesystem::path& file_path) {
         try {
             std::filesystem::create_directories(destination_dir);
             std::filesystem::rename(file_path, destination);
-            std::cout << "Перемещен: " << reinterpret_cast<const char*>(file_path.filename().u8string().c_str()) 
-                      << " -> " << category << "/" << reinterpret_cast<const char*>(file_path.filename().u8string().c_str()) << std::endl;
+            std::cout << "Перемещен: " << filename_u8
+                      << " -> " << category << "/" << filename_u8 << std::endl;
         } catch (const std::filesystem::filesystem_error& ex) {
-            std::cerr << "Ошибка при перемещении файла " << reinterpret_cast<const char*>(file_path.filename().u8string().c_str()) 
+            std::cerr << "Ошибка при перемещении файла " << filename_u8
                       << ": " << ex.what() << std::endl;
         }
     } else {
-        std::cout << "[ПЛАН] Переместить: " << reinterpret_cast<const char*>(file_path.filename().u8string().c_str()) 
-                  << " -> " << category << "/" << reinterpret_cast<const char*>(file_path.filename().u8string().c_str()) << std::endl;
+        std::cout << "[ПЛАН] Переместить: " << filename_u8
+                  << " -> " << category << "/" << filename_u8 << std::endl;
     }
 }
 
@@ -99,8 +109,15 @@ void Organizer::organize(const std::filesystem::path& folder_path) {
         return;
     }
     
-    // Проходим по всем файлам в директории
+    // Сначала собираем список файлов, чтобы не изменять каталог
+    // во время итерации (иначе инвалидация итератора — UB).
+    std::vector<std::filesystem::path> files;
     for (const auto& entry : std::filesystem::directory_iterator(folder_path)) {
-        process_file(entry.path());
+        files.push_back(entry.path());
+    }
+
+    // Затем перемещаем по собранному списку.
+    for (const auto& file_path : files) {
+        process_file(file_path);
     }
 }
