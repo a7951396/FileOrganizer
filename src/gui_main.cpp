@@ -122,11 +122,11 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 
         g_log = CreateWindowW(L"LISTBOX", L"",
                       WS_CHILD | WS_VISIBLE | WS_VSCROLL | LBS_NOINTEGRALHEIGHT,
-                      10, 115, 605, 270, hwnd, reinterpret_cast<HMENU>(ID_LIST_LOG), hInst, nullptr);
+                      10, 115, 605, 235, hwnd, reinterpret_cast<HMENU>(ID_LIST_LOG), hInst, nullptr);
 
         CreateWindowW(L"BUTTON", L"Очистить лог",
                       WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
-                      515, 360, 100, 30, hwnd, reinterpret_cast<HMENU>(ID_BTN_CLEAR), hInst, nullptr);
+                      515, 358, 100, 30, hwnd, reinterpret_cast<HMENU>(ID_BTN_CLEAR), hInst, nullptr);
 
         // Единый шрифт для всех элементов.
         HFONT font = reinterpret_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
@@ -140,7 +140,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         switch (id) {
         case ID_BTN_BROWSE: BrowseForFolder(hwnd); return 0;
         case ID_BTN_ORGANIZE: StartOrganize(hwnd); return 0;
-        case ID_BTN_CLEAR: SetWindowTextW(g_log, L""); return 0;
+        case ID_BTN_CLEAR: SendMessageW(g_log, LB_RESETCONTENT, 0, 0); return 0;
         }
         return 0;
     }
@@ -167,7 +167,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow) {
 
     HWND hwnd = CreateWindowExW(0, className, L"FileOrganizer — ORGANIZER",
                       WS_OVERLAPPEDWINDOW & ~WS_THICKFRAME & ~WS_MAXIMIZEBOX,
-                      CW_USEDEFAULT, CW_USEDEFAULT, 640, 440,
+                      CW_USEDEFAULT, CW_USEDEFAULT, 640, 460,
                       nullptr, nullptr, hInst, nullptr);
 
     ShowWindow(hwnd, nCmdShow);
