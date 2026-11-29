@@ -8,6 +8,26 @@ Organizer::Organizer(bool dry_run) : dry_run_(dry_run) {
     initialize_extension_mapping();
 }
 
+void Organizer::setLogCallback(LogCallback cb) {
+    log_callback_ = std::move(cb);
+}
+
+void Organizer::log(const std::string& message) const {
+    if (log_callback_) {
+        log_callback_(message);
+    } else {
+        std::cout << message << std::endl;
+    }
+}
+
+void Organizer::logError(const std::string& message) const {
+    if (log_callback_) {
+        log_callback_(message);
+    } else {
+        std::cerr << message << std::endl;
+    }
+}
+
 void Organizer::initialize_extension_mapping() {
     // Карты расширений для каждой категории
     extension_mapping_[".jpg"] = "Images";
@@ -79,33 +99,30 @@ void Organizer::process_file(const std::filesystem::path& file_path) {
     std::filesystem::path destination_dir = file_path.parent_path() / category;
     std::filesystem::path destination = destination_dir / file_path.filename();
     if (std::filesystem::exists(destination)) {
-        std::cerr << "Файл уже существует в целевой папке: " << destination.string() << std::endl;
+        logError("Файл уже существует в целевой папке: " + destination.string());
         return;
     }
     if (!dry_run_) {
         try {
             std::filesystem::create_directories(destination_dir);
             std::filesystem::rename(file_path, destination);
-            std::cout << "Перемещен: " << filename_u8
-                      << " -> " << category << "/" << filename_u8 << std::endl;
+            log("Перемещен: " + filename_u8 + " -> " + category + "/" + filename_u8);
         } catch (const std::filesystem::filesystem_error& ex) {
-            std::cerr << "Ошибка при перемещении файла " << filename_u8
-                      << ": " << ex.what() << std::endl;
+            logError("Ошибка при перемещении файла " + filename_u8 + ": " + ex.what());
         }
     } else {
-        std::cout << "[ПЛАН] Переместить: " << filename_u8
-                  << " -> " << category << "/" << filename_u8 << std::endl;
+        log("[ПЛАН] Переместить: " + filename_u8 + " -> " + category + "/" + filename_u8);
     }
 }
 
 void Organizer::organize(const std::filesystem::path& folder_path) {
     if (!std::filesystem::exists(folder_path)) {
-        std::cerr << "Папка не существует: " << folder_path.string() << std::endl;
+        logError("Папка не существует: " + folder_path.string());
         return;
     }
     
     if (!std::filesystem::is_directory(folder_path)) {
-        std::cerr << "Указанный путь не является папкой: " << folder_path.string() << std::endl;
+        logError("Указанный путь не является папкой: " + folder_path.string());
         return;
     }
     

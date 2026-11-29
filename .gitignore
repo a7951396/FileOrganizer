@@ -14,3 +14,6 @@ Thumbs.db
 # Compiled objects
 *.obj
 *.exe
+
+# Test folders
+GUI_Test_Folder/

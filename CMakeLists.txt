@@ -22,6 +22,17 @@ add_executable(file_organizer
 # Установка включаемых директорий
 target_include_directories(file_organizer PRIVATE include)
 
+# --- Оконный интерфейс (Win32 GUI) ---
+add_executable(gui_organizer WIN32
+    src/gui_main.cpp
+    src/Organizer.cpp
+)
+target_include_directories(gui_organizer PRIVATE include)
+if(WIN32)
+    # Системные библиотеки для окна, диалога выбора папки и списка.
+    target_link_libraries(gui_organizer PRIVATE comdlg32 ole32 shell32 user32 gdi32)
+endif()
+
 # Добавляем тесты
 enable_testing()
 
